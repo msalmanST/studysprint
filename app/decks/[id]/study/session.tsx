@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { answerCard } from "@/app/study-actions";
+import { Flashcard } from "./flashcard";
 
-type Card = { id: string; front: string; back: string };
+type Card = { id: string; front: string; back: string; box: number };
 
-export function Session({ cards, deckId }: { cards: Card[]; deckId: string }) {
+export function Session({ cards: initial, deckId }: { cards: Card[]; deckId: string }) {
+  // Snapshot: answering revalidates the page and re-sorts the server queue; the session must not shift.
+  const [cards] = useState(initial);
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [got, setGot] = useState(0);
@@ -30,36 +33,44 @@ export function Session({ cards, deckId }: { cards: Card[]; deckId: string }) {
 
   if (!card) {
     return (
-      <div className="text-center">
-        <h2 className="text-2xl font-semibold">Session complete</h2>
-        <p className="mt-2">Got it: {got} · Missed it: {missed}</p>
-        <Link href={`/decks/${deckId}`} className="mt-4 inline-block underline">Back to deck</Link>
+      <div className="rounded-2xl border border-line bg-sheet p-8 text-center">
+        <h2 className="font-serif text-3xl font-semibold">Session complete</h2>
+        <p className="mt-3 text-lg">
+          {got} got it, {missed} missed it.
+        </p>
+        <p className="mt-1 text-ink-soft">Missed cards are back in box 1.</p>
+        <Link href={`/decks/${deckId}`} className="btn-primary mt-6">Back to deck</Link>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-zinc-500">Card {index + 1} of {cards.length}</p>
-      <div className="rounded border border-zinc-300 p-6 text-xl">
-        <p>{card.front}</p>
-        {revealed && <p className="mt-4 border-t pt-4 text-zinc-700">{card.back}</p>}
+    <div className="flex flex-col gap-5">
+      <div>
+        <p className="mb-2 text-sm text-ink-soft">Card {index + 1} of {cards.length}</p>
+        <div
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={cards.length}
+          aria-valuenow={index}
+          className="h-2 overflow-hidden rounded-full bg-line"
+        >
+          <div className="h-full bg-accent transition-[width]" style={{ width: `${(index / cards.length) * 100}%` }} />
+        </div>
       </div>
+
+      {/* key remounts the card so the next one starts face-up, with no flip-back. */}
+      <Flashcard key={card.id} front={card.front} back={card.back} box={card.box} revealed={revealed} />
+
       {!revealed ? (
-        <button onClick={() => setRevealed(true)} className="rounded bg-black px-4 py-2 text-white">
-          Show answer
-        </button>
+        <button onClick={() => setRevealed(true)} className="btn-primary w-full">Show answer</button>
       ) : (
-        <div className="flex gap-2">
-          <button disabled={pending} onClick={() => answer(true)} className="flex-1 rounded bg-green-700 px-4 py-2 text-white disabled:opacity-50">
-            Got it
-          </button>
-          <button disabled={pending} onClick={() => answer(false)} className="flex-1 rounded bg-red-700 px-4 py-2 text-white disabled:opacity-50">
-            Missed it
-          </button>
+        <div className="grid grid-cols-2 gap-3">
+          <button disabled={pending} onClick={() => answer(false)} className="btn-quiet">Missed it</button>
+          <button disabled={pending} onClick={() => answer(true)} className="btn-primary">Got it</button>
         </div>
       )}
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="field-error">{error}</p>}
     </div>
   );
 }

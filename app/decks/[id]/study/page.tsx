@@ -23,20 +23,20 @@ async function Study({
   const queue = orderCards((data ?? []) as StudyCard[], boxFilter);
   const title = boxFilter ? `Studying box ${boxFilter}` : "Studying all cards";
   if (queue.length === 0) {
-    return <p className="text-zinc-500">No cards to study here. <Link href={`/decks/${id}`} className="underline">Back</Link></p>;
+    return <p className="text-ink-soft">No cards in this box yet. <Link href={`/decks/${id}`} className="underline">Back to deck</Link></p>;
   }
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">{title}</h1>
-      <Session deckId={id} cards={queue.map(({ id, front, back }) => ({ id, front, back }))} />
+      <h1 className="mb-6 font-serif text-3xl font-semibold">{title}</h1>
+      <Session deckId={id} cards={queue.map(({ id, front, back, box }) => ({ id, front, back, box }))} />
     </>
   );
 }
 
 export default function StudyPage({ params, searchParams }: PageProps<"/decks/[id]/study">) {
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 p-6">
-      <Suspense fallback={<p className="text-zinc-500">Loading cards...</p>}>
+    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-8">
+      <Suspense fallback={<p className="text-ink-soft">Loading cards...</p>}>
         <Study params={params} searchParams={searchParams} />
       </Suspense>
     </main>
