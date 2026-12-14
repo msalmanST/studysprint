@@ -12,7 +12,7 @@ export function BoxShelf({ deckId, counts }: { deckId: string; counts: Record<nu
             <Link
               href={`/decks/${deckId}/study?box=${b}`}
               aria-label={`Study box ${b}, ${counts[b]} cards`}
-              className={`${tile} border-accent bg-accent-soft hover:bg-accent hover:text-white`}
+              className={`${tile} border-accent bg-accent-soft hover:bg-accent hover:text-on-accent`}
             >
               <span className="font-serif text-3xl font-semibold leading-none">{counts[b]}</span>
               <span className="mt-1 text-sm">Box {b}</span>

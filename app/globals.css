@@ -8,9 +8,43 @@
   --color-line: #ddd5c6;
   --color-accent: #2b45d6;
   --color-accent-soft: #e3e7fb;
+  --color-on-accent: #ffffff;
   --color-danger: #a32a22;
   --font-serif: var(--font-newsreader), Georgia, serif;
   --font-sans: var(--font-hanken), system-ui, sans-serif;
+}
+
+
+/* Themes: each one only overrides the colour variables above. */
+[data-theme="night"] {
+  --color-paper: #14161f;
+  --color-sheet: #1d2030;
+  --color-ink: #ecebe6;
+  --color-ink-soft: #a3a7b8;
+  --color-line: #33374a;
+  --color-accent: #8a9cff;
+  --color-accent-soft: #262c52;
+  --color-on-accent: #11131c;
+  --color-danger: #ff8a80;
+}
+[data-theme="sage"] {
+  --color-paper: #eef2e8;
+  --color-sheet: #fbfdf7;
+  --color-ink: #1d2a22;
+  --color-ink-soft: #546157;
+  --color-line: #cfd8c6;
+  --color-accent: #2f6b4a;
+  --color-accent-soft: #dcebdf;
+}
+[data-theme="dusk"] {
+  --color-paper: #f3ebf1;
+  --color-sheet: #fff9fd;
+  --color-ink: #2a1f2d;
+  --color-ink-soft: #6b5a6e;
+  --color-line: #e0cfdc;
+  --color-accent: #a3326b;
+  --color-accent-soft: #f5dbe9;
+  --color-danger: #8f1d1d;
 }
 
 body {
@@ -23,7 +57,7 @@ body {
   @apply inline-flex min-h-11 items-center justify-center rounded-lg px-5 py-2 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-accent text-white hover:bg-[#2238b3];
+  @apply btn bg-accent text-on-accent hover:[background-color:color-mix(in_srgb,var(--color-accent)_85%,black)];
 }
 @utility btn-quiet {
   @apply btn border border-ink/30 bg-transparent text-ink hover:bg-ink/5;
