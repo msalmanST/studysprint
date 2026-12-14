@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { db } from "@/lib/supabase";
 import { DeckForm } from "./deck-form";
 
@@ -13,7 +14,11 @@ async function DeckList() {
   return (
     <ul className="flex flex-col gap-2">
       {decks.map((d) => (
-        <li key={d.id} className="rounded border border-zinc-200 px-3 py-2">{d.name}</li>
+        <li key={d.id}>
+          <Link href={`/decks/${d.id}`} className="block rounded border border-zinc-200 px-3 py-2 hover:bg-zinc-50">
+            {d.name}
+          </Link>
+        </li>
       ))}
     </ul>
   );
